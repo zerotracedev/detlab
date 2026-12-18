@@ -1,0 +1,28 @@
+name: useradd-root-uid
+title: User Account Created Or Modified With Root UID Or GID
+rule_title: Suspicious User Account Created Or Modified With Root UID Or GID
+description: Detects useradd or usermod giving an account UID or GID 0, which grants root privileges under another name.
+mode: process
+image: ubuntu:24.04
+setup:
+  - apt-get update -qq && apt-get install -y -qq strace >/dev/null
+  - useradd existing
+positive:
+  - useradd -o -u 0 -g 0 -M backdoor1
+  - useradd -ou 0 -g 0 backdoor2
+  - useradd --uid=0 --non-unique backdoor3
+  - usermod -o -u 0 existing
+negative:
+  - useradd -u 1500 normal
+  - useradd -m -s /bin/bash alice
+  - usermod -aG sudo alice
+detection:
+  selection_img:
+    Image|endswith: [/useradd, /usermod, /adduser]
+  selection_uid:
+    CommandLine|re: '\s(-[a-zA-Z]*[ug]|--[ug]id)[\s=]?0(\s|$)'
+  condition: all of selection_*
+references:
+  - https://man7.org/linux/man-pages/man8/useradd.8.html
+tags: [attack.persistence, attack.t1136.001]
+level: high

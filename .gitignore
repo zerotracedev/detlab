@@ -1,0 +1,5 @@
+__pycache__/
+*.egg-info/
+fixtures/*/trace/
+fixtures/*/setup.log
+.venv/

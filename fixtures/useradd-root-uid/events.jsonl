@@ -1,0 +1,7 @@
+{"Image": "/usr/sbin/useradd", "argv": ["useradd", "-u", "1500", "normal"], "CommandLine": "useradd -u 1500 normal", "label": "negative", "case": "neg_00", "source_command": "useradd -u 1500 normal"}
+{"Image": "/usr/sbin/useradd", "argv": ["useradd", "-m", "-s", "/bin/bash", "alice"], "CommandLine": "useradd -m -s /bin/bash alice", "label": "negative", "case": "neg_01", "source_command": "useradd -m -s /bin/bash alice"}
+{"Image": "/usr/sbin/usermod", "argv": ["usermod", "-aG", "sudo", "alice"], "CommandLine": "usermod -aG sudo alice", "label": "negative", "case": "neg_02", "source_command": "usermod -aG sudo alice"}
+{"Image": "/usr/sbin/useradd", "argv": ["useradd", "-o", "-u", "0", "-g", "0", "-M", "backdoor1"], "CommandLine": "useradd -o -u 0 -g 0 -M backdoor1", "label": "positive", "case": "pos_00", "source_command": "useradd -o -u 0 -g 0 -M backdoor1"}
+{"Image": "/usr/sbin/useradd", "argv": ["useradd", "-ou", "0", "-g", "0", "backdoor2"], "CommandLine": "useradd -ou 0 -g 0 backdoor2", "label": "positive", "case": "pos_01", "source_command": "useradd -ou 0 -g 0 backdoor2"}
+{"Image": "/usr/sbin/useradd", "argv": ["useradd", "--uid=0", "--non-unique", "backdoor3"], "CommandLine": "useradd --uid=0 --non-unique backdoor3", "label": "positive", "case": "pos_02", "source_command": "useradd --uid=0 --non-unique backdoor3"}
+{"Image": "/usr/sbin/usermod", "argv": ["usermod", "-o", "-u", "0", "existing"], "CommandLine": "usermod -o -u 0 existing", "label": "positive", "case": "pos_03", "source_command": "usermod -o -u 0 existing"}

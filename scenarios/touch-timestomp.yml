@@ -1,0 +1,24 @@
+name: touch-timestomp
+title: File Timestamp Modification Via Touch
+description: Detects touch setting a file's timestamps from a reference file or an explicit date, a common way to hide dropped files.
+mode: process
+image: alpine:3.20
+setup:
+  - apk add -q strace coreutils
+  - echo x > /tmp/payload
+positive:
+  - touch -r /etc/passwd /tmp/payload
+  - touch -t 202001010000 /tmp/payload
+  - touch -d "2020-01-01 00:00" /tmp/payload
+  - touch --reference=/etc/hosts /tmp/payload
+negative:
+  - touch /tmp/payload
+  - touch -c /tmp/payload
+  - touch -a /tmp/payload
+focus: touch
+references:
+  - https://man7.org/linux/man-pages/man1/touch.1.html
+tags: [attack.stealth, attack.t1070.006]
+level: low
+falsepositives:
+  - Build systems and package managers that pin file times

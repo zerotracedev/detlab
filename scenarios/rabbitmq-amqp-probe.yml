@@ -1,0 +1,20 @@
+name: rabbitmq-amqp-probe
+title: Non-AMQP Clients Probing The RabbitMQ AMQP Port
+description: HTTP, SSH banners and random bytes sent to port 5672. Produces JSON log lines for CrowdSec parser fixtures.
+mode: logs
+service:
+  image: rabbitmq:4-management-alpine
+  entrypoint: sh
+  command:
+    - -c
+    - echo 'log.console.formatter = json' > /etc/rabbitmq/conf.d/90-json.conf && exec docker-entrypoint.sh rabbitmq-server
+  ready: Server startup complete
+  timeout: 180
+client:
+  image: alpine:3.20
+  commands:
+    - 'printf ''GET / HTTP/1.1\r\nHost: x\r\n\r\n'' | nc -w 2 {service} 5672'
+    - printf 'SSH-2.0-OpenSSH_9.6\r\n' | nc -w 2 {service} 5672
+    - head -c 64 /dev/urandom | nc -w 2 {service} 5672
+    - nc -z -w 2 {service} 5672
+keep: AMQP connection

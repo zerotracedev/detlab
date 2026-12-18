@@ -1,0 +1,14 @@
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "-t", "3482640", "-n", "true"], "CommandLine": "nsenter -t 3482640 -n true", "label": "negative", "case": "neg_00", "source_command": "nsenter -t $$ -n true"}
+{"Image": "/bin/true", "argv": ["true"], "CommandLine": "true", "label": "negative", "case": "neg_00", "source_command": "nsenter -t $$ -n true"}
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "--target", "1", "--net", "--", "true"], "CommandLine": "nsenter --target 1 --net -- true", "label": "negative", "case": "neg_01", "source_command": "nsenter --target 1 --net -- true"}
+{"Image": "/bin/true", "argv": ["true"], "CommandLine": "true", "label": "negative", "case": "neg_01", "source_command": "nsenter --target 1 --net -- true"}
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "--help"], "CommandLine": "nsenter --help", "label": "negative", "case": "neg_02", "source_command": "nsenter --help"}
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "-t", "1", "-m", "-u", "-n", "-i", "sh", "-c", "hostname"], "CommandLine": "nsenter -t 1 -m -u -n -i sh -c hostname", "label": "positive", "case": "pos_00", "source_command": "nsenter -t 1 -m -u -n -i sh -c hostname"}
+{"Image": "/usr/bin/sh", "argv": ["sh", "-c", "hostname"], "CommandLine": "sh -c hostname", "label": "positive", "case": "pos_00", "source_command": "nsenter -t 1 -m -u -n -i sh -c hostname"}
+{"Image": "/usr/bin/hostname", "argv": ["hostname"], "CommandLine": "hostname", "label": "positive", "case": "pos_00", "source_command": "nsenter -t 1 -m -u -n -i sh -c hostname"}
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "--target", "1", "--mount", "--uts", "--ipc", "--net", "--pid", "--", "id"], "CommandLine": "nsenter --target 1 --mount --uts --ipc --net --pid -- id", "label": "positive", "case": "pos_01", "source_command": "nsenter --target 1 --mount --uts --ipc --net --pid -- id"}
+{"Image": "/usr/bin/id", "argv": ["id"], "CommandLine": "id", "label": "positive", "case": "pos_01", "source_command": "nsenter --target 1 --mount --uts --ipc --net --pid -- id"}
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "-t", "1", "-a", "true"], "CommandLine": "nsenter -t 1 -a true", "label": "positive", "case": "pos_02", "source_command": "nsenter -t 1 -a true"}
+{"Image": "/usr/bin/true", "argv": ["true"], "CommandLine": "true", "label": "positive", "case": "pos_02", "source_command": "nsenter -t 1 -a true"}
+{"Image": "/usr/bin/nsenter", "argv": ["nsenter", "--mount=/proc/1/ns/mnt", "--", "true"], "CommandLine": "nsenter --mount=/proc/1/ns/mnt -- true", "label": "positive", "case": "pos_03", "source_command": "nsenter --mount=/proc/1/ns/mnt -- true"}
+{"Image": "/usr/bin/true", "argv": ["true"], "CommandLine": "true", "label": "positive", "case": "pos_03", "source_command": "nsenter --mount=/proc/1/ns/mnt -- true"}
