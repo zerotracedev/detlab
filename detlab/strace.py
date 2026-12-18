@@ -1,10 +1,17 @@
-"""Parse `strace -f -e trace=execve` output into process events."""
+"""Parse `strace -f` output into process-creation events with parent information.
+
+Handles interleaved multi-process output: `<unfinished ...>` / `<... resumed>`
+pairs, `[pid N]` prefixes, and clone/clone3/fork/vfork for parent tracking.
+"""
 
 import re
 
-_LINE = re.compile(r'^(?:\[pid\s+)?(\d+)\]?\s+execve\("((?:[^"\\]|\\.)*)",\s*\[(.*?)\](?:\.\.\.)?,.*\)\s*=\s*(-?\d+)')
-_ARG = re.compile(r'"((?:[^"\\]|\\.)*)"')
-_ESC = {"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\"}
+_PREFIX = re.compile(r"^(?:\[pid\s+(\d+)\]|(\d+))\s+(.*)$")
+_CALL = re.compile(r"^(execve|execveat|clone3?|v?fork)\((.*)$")
+_RESUMED = re.compile(r"^<\.\.\.\s+(execve|execveat|clone3?|v?fork) resumed>(.*)$")
+_RESULT = re.compile(r"\)\s*=\s*(-?\d+)")
+_ARG = re.compile(r'"((?:[^"\\]|\\.)*)"(\.\.\.)?')
+_ESC = {"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\", "a": "\a", "b": "\b", "f": "\f", "v": "\v"}
 
 
 def _unescape(s):
@@ -17,7 +24,7 @@ def _unescape(s):
                 out.append(_ESC[n]); i += 2; continue
             if n == "x" and i + 3 < len(s):
                 out.append(chr(int(s[i + 2:i + 4], 16))); i += 4; continue
-            if n.isdigit():
+            if n in "01234567":
                 j = i + 1
                 while j < len(s) and j < i + 4 and s[j] in "01234567":
                     j += 1
@@ -26,18 +33,70 @@ def _unescape(s):
     return "".join(out)
 
 
+def _exec_args(body):
+    """Return (path, argv) from the text after `execve(`."""
+    strings = _ARG.findall(body)
+    if not strings:
+        return None, []
+    path = _unescape(strings[0][0])
+    lb = body.find("[")
+    rb = body.find("]", lb) if lb >= 0 else -1
+    argv_part = body[lb + 1:rb] if lb >= 0 and rb >= 0 else ""
+    argv = [_unescape(a) for a, _ in _ARG.findall(argv_part)]
+    return path, argv
+
+
 def parse(text):
-    """Return successful execve calls as dicts: pid, Image, argv, CommandLine."""
+    """Return successful process executions in order.
+
+    Each event: pid, ppid, Image, argv, CommandLine, ParentImage, ParentCommandLine.
+    """
+    pending = {}           # pid -> (syscall, body)
+    parent = {}            # pid -> ppid
+    current = {}           # pid -> (image, cmdline) the pid is running now
     events = []
-    for line in text.splitlines():
-        m = _LINE.match(line.strip())
-        if not m or m.group(4) != "0":
+
+    def finish(pid, call, body, rest):
+        m = _RESULT.search(rest)
+        if not m:
+            return
+        ret = int(m.group(1))
+        if call in ("execve", "execveat"):
+            if ret != 0:
+                return
+            path, argv = _exec_args(body)
+            if path is None:
+                return
+            if call == "execveat" and not path.startswith("/") and argv:
+                path = argv[0]
+            ppid = parent.get(pid)
+            pimg, pcmd = current.get(ppid, (None, None)) if ppid else (None, None)
+            cmd = " ".join(argv)
+            events.append({"pid": pid, "ppid": ppid, "Image": path, "argv": argv, "CommandLine": cmd,
+                           "ParentImage": pimg, "ParentCommandLine": pcmd})
+            current[pid] = (path, cmd)
+        elif ret > 0:
+            parent[ret] = pid
+            current.setdefault(ret, current.get(pid, (None, None)))
+
+    for raw in text.splitlines():
+        m = _PREFIX.match(raw.strip())
+        if not m:
             continue
-        argv = [_unescape(a) for a in _ARG.findall(m.group(3))]
-        events.append({
-            "pid": int(m.group(1)),
-            "Image": _unescape(m.group(2)),
-            "argv": argv,
-            "CommandLine": " ".join(argv),
-        })
+        pid = int(m.group(1) or m.group(2))
+        rest = m.group(3)
+        r = _RESUMED.match(rest)
+        if r:
+            call, tail = r.groups()
+            body0 = pending.pop(pid, (call, ""))[1]
+            finish(pid, call, body0 + tail, tail)
+            continue
+        c = _CALL.match(rest)
+        if not c:
+            continue
+        call, body = c.groups()
+        if body.rstrip().endswith("<unfinished ...>"):
+            pending[pid] = (call, body.rsplit("<unfinished ...>", 1)[0])
+            continue
+        finish(pid, call, body, body)
     return events

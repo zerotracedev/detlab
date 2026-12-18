@@ -1,0 +1,44 @@
+name: ssh-authorized-keys
+title: SSH Authorized Keys File Modification
+rule_title: Potential SSH Authorized Keys File Modification
+description: Detects processes writing to an SSH authorized_keys file, a common way to keep access to a host.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- mkdir -p /root/.ssh && touch /root/.ssh/authorized_keys
+- echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDetlabTestKeyOnly detlab' > /tmp/k.pub
+positive:
+- sh -c 'echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDetlab attacker" >> /root/.ssh/authorized_keys'
+- cp /tmp/k.pub /root/.ssh/authorized_keys
+- sh -c 'cat /tmp/k.pub | tee -a /root/.ssh/authorized_keys'
+- sed -i '$a ssh-rsa AAAAB3NzaDetlab x' /root/.ssh/authorized_keys
+negative:
+- cat /root/.ssh/authorized_keys
+- chmod 600 /root/.ssh/authorized_keys
+- grep -c ssh /root/.ssh/authorized_keys
+detection:
+  selection_file:
+    CommandLine|contains: /.ssh/authorized_keys
+  selection_write_tool:
+    Image|endswith:
+    - /tee
+    - /cp
+    - /mv
+    - /install
+    - /sed
+    - /dd
+    - /curl
+    - /wget
+  selection_write_redirect:
+    CommandLine|re: '>>?\s*\S*/\.ssh/authorized_keys'
+  condition: selection_file and 1 of selection_write_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1098.004/T1098.004.md
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1098.004
+level: medium
+falsepositives:
+- Configuration management and provisioning tools deploying keys

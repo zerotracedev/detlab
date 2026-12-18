@@ -1,5 +1,5 @@
 title: Suspicious User Account Created Or Modified With Root UID Or GID
-id: cca103e9-a728-4f65-a90f-79cd0557baa4
+id: 701f3972-3152-46a2-b29b-f7e66bc34313
 status: experimental
 description: Detects useradd or usermod giving an account UID or GID 0, which grants root privileges under another name.
 references:

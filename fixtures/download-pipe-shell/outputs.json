@@ -1,0 +1,7 @@
+{
+  "pos_00": "curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Could not connect to server\n",
+  "pos_01": "wget: can't connect to remote host (127.0.0.1): Connection refused\n",
+  "pos_02": "",
+  "neg_00": "",
+  "neg_01": ""
+}

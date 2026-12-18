@@ -17,3 +17,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["detlab"]
+
+[tool.setuptools.package-data]
+detlab = ["scenarios/*.yml"]

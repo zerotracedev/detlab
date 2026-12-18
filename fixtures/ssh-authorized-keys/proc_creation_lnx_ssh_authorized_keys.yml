@@ -1,0 +1,34 @@
+title: Potential SSH Authorized Keys File Modification
+id: 397d524d-dae3-4f10-a9ef-9acb405e3b25
+status: experimental
+description: Detects processes writing to an SSH authorized_keys file, a common way to keep access to a host.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1098.004/T1098.004.md
+author: detlab
+date: 2026-12-18
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_file:
+        CommandLine|contains: '/.ssh/authorized_keys'
+    selection_write_tool:
+        Image|endswith:
+            - '/tee'
+            - '/cp'
+            - '/mv'
+            - '/install'
+            - '/sed'
+            - '/dd'
+            - '/curl'
+            - '/wget'
+    selection_write_redirect:
+        CommandLine|re: '>>?\s*\S*/\.ssh/authorized_keys'
+    condition: selection_file and 1 of selection_write_*
+falsepositives:
+    - Configuration management and provisioning tools deploying keys
+level: medium

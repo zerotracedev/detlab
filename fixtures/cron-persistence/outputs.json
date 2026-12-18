@@ -1,0 +1,9 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "",
+  "neg_00": "# do daily/weekly/monthly maintenance\n# min\thour\tday\tmonth\tweekday\tcommand\n*/15\t*\t*\t*\t*\trun-parts /etc/periodic/15min\n0\t*\t*\t*\t*\trun-parts /etc/periodic/hourly\n0\t2\t*\t*\t*\trun-parts /etc/periodic/daily\n0\t3\t*\t*\t6\trun-parts /etc/periodic/weekly\n0\t5\t1\t*\t*\trun-parts /etc/periodic/monthly\n\n",
+  "neg_01": "cat: can't open '/etc/crontab': No such file or directory\n",
+  "neg_02": ""
+}

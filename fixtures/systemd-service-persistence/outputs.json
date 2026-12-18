@@ -1,0 +1,7 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "[Service]\nExecStart=/tmp/.x\n",
+  "neg_00": "",
+  "neg_01": "cat: can't open '/etc/systemd/system/evil.service': No such file or directory\n"
+}

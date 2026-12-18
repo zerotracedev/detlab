@@ -1,0 +1,9 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "",
+  "neg_00": "Chain INPUT (policy ACCEPT)\ntarget     prot opt source               destination         \n\nChain FORWARD (policy ACCEPT)\ntarget     prot opt source               destination         \n\nChain OUTPUT (policy ACCEPT)\ntarget     prot opt source               destination         \n",
+  "neg_01": "-P INPUT ACCEPT\n-P FORWARD ACCEPT\n-P OUTPUT ACCEPT\n",
+  "neg_02": ""
+}

@@ -1,0 +1,43 @@
+name: ld-preload-persistence
+title: Write To ld.so.preload
+rule_title: Potential Persistence Via ld.so.preload
+description: Detects processes writing to /etc/ld.so.preload, which loads a library into every dynamically linked program.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- echo /tmp/x.so > /tmp/x.list
+positive:
+- sh -c 'echo /tmp/x.so >> /etc/ld.so.preload'
+- cp /tmp/x.list /etc/ld.so.preload
+- sh -c 'echo /tmp/x.so | tee /etc/ld.so.preload'
+negative:
+- cat /etc/ld.so.preload
+- ls -l /etc/ld.so.preload
+detection:
+  selection_file:
+    CommandLine|contains: /etc/ld.so.preload
+  selection_write_tool:
+    Image|endswith:
+    - /tee
+    - /cp
+    - /mv
+    - /install
+    - /sed
+    - /dd
+    - /curl
+    - /wget
+  selection_write_redirect:
+    CommandLine|re: '>>?\s*/etc/ld\.so\.preload'
+  condition: selection_file and 1 of selection_write_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1574.006/T1574.006.md
+tags:
+- attack.execution
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.t1574.006
+level: high
+falsepositives:
+- Memory allocators or profilers configured system wide

@@ -1,0 +1,9 @@
+{
+  "pos_00": "systemd\n",
+  "pos_01": "uid=0(root) gid=0(root) groups=0(root),1(daemon),2(bin),3(sys),4(adm),6(disk),10(uucp),11,20(dialout),26(tape),27(sudo)\n",
+  "pos_02": "",
+  "pos_03": "",
+  "neg_00": "",
+  "neg_01": "",
+  "neg_02": "the working directory\n -W, --wdns <dir>       set the working directory in namespace\n -e, --env              inherit environment variables from target process\n -F, --no-fork          do not fork before exec'ing <program>\n -c, --join-cgroup      join the cgroup of the target process\n\n -h, --help             display this help\n -V, --version          display version\n\nFor more details see nsenter(1).\n"
+}

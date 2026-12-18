@@ -1,0 +1,37 @@
+name: base64-decode-exec
+title: Base64 Decoded Payload Executed By A Shell
+rule_title: Suspicious Base64 Decoded Payload Executed By Shell
+description: Detects base64 decoding piped into a shell or used in command substitution.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+positive:
+- sh -c 'echo ZWNobyBkZXRsYWIK | base64 -d | sh'
+- sh -c 'echo ZWNobyBkZXRsYWIK | base64 --decode | sh'
+- sh -c 'sh -c "$(echo ZWNobyBkZXRsYWIK | base64 -d)"'
+negative:
+- base64 /etc/hostname
+- sh -c 'echo aGVsbG8K | base64 -d'
+detection:
+  selection_img:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /ash
+    - /zsh
+    - /busybox
+  selection_b64:
+    CommandLine|re: base64\s+(-d|--decode)\s*(\|\s*(ba|da|a|z)?sh\b|\))
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1140/T1140.md
+tags:
+- attack.stealth
+- attack.t1140
+- attack.execution
+- attack.t1059.004
+level: high
+falsepositives:
+- Unknown

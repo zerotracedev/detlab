@@ -1,0 +1,8 @@
+{
+  "pos_00": "<!DOCTYPE HTML>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Directory listing for /latest/meta-data/iam/security-credentials/</title>\n</head>\n<body>\n<h1>Directory listing for /latest/meta-data/iam/security-credentials/</h1>\n<hr>\n<ul>\n<li><a href=\"detlab-role\">detlab-role</a></li>\n</ul>\n<hr>\n</body>\n</html>\n",
+  "pos_01": "{\"AccessKeyId\":\"ASIADETLABEXAMPLE\",\"SecretAccessKey\":\"detlab\",\"Token\":\"detlab\"}\n",
+  "pos_02": "{\"access_token\":\"detlab\"}\n",
+  "pos_03": "{\"access_token\":\"detlab\"}\n",
+  "neg_00": "i-0detlab\n",
+  "neg_01": "<!DOCTYPE HTML>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Directory listing for /latest/meta-data/</title>\n</head>\n<body>\n<h1>Directory listing for /latest/meta-data/</h1>\n<hr>\n<ul>\n<li><a href=\"iam/\">iam/</a></li>\n<li><a href=\"instance-id\">instance-id</a></li>\n</ul>\n<hr>\n</body>\n</html>\n"
+}

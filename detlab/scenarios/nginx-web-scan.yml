@@ -1,0 +1,26 @@
+name: nginx-web-scan
+title: Web Scanner Probing Sensitive Paths
+description: Requests for secrets, admin panels and traversal payloads against nginx, as written to its access log.
+mode: logs
+service:
+  image: nginx:1.27-alpine
+  ready: start worker processes
+  timeout: 60
+client:
+  image: alpine:3.20
+  commands:
+  - for p in /.env /.git/config /wp-login.php /phpmyadmin/ /server-status /admin/config.php /backup.zip /.aws/credentials /etc/passwd /cgi-bin/.%2e/.%2e/.%2e/etc/passwd '/?id=1%27%20OR%201=1--'; do wget -q -O /dev/null -U 'Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))' "http://{service}$p"; done
+  - wget -q -O /dev/null http://{service}/
+keep: '\"(GET|POST|HEAD) '
+crowdsec:
+  log_type: nginx
+  parsers:
+  - crowdsecurity/nginx-logs
+  - crowdsecurity/http-logs
+  scenarios:
+  - crowdsecurity/http-probing
+  - crowdsecurity/http-sensitive-files
+  - crowdsecurity/http-bad-user-agent
+tags:
+- attack.reconnaissance
+- attack.t1595.003

@@ -1,0 +1,24 @@
+title: Potential SetUID Or SetGID Bit Set Via Chmod
+id: 77bdc64d-c5a6-4253-9bc7-858209d0a5fc
+status: experimental
+description: Detects chmod setting the setuid or setgid bit, which lets a binary run with its owner's privileges.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.001/T1548.001.md
+author: detlab
+date: 2026-12-18
+tags:
+    - attack.privilege-escalation
+    - attack.defense-impairment
+    - attack.t1548.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/chmod'
+    selection_mode:
+        CommandLine|re: '\s([ugoa]*\+[rwxXt]*s[rwxXt]*|[2467][0-7]{3})\s'
+    condition: all of selection_*
+falsepositives:
+    - Software installers setting the setuid bit on their own helpers
+level: medium

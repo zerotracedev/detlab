@@ -1,0 +1,41 @@
+title: Potential Credential Dumping Via Shadow File Access
+id: 567efb46-3f8d-4965-9eb3-471081ee581e
+status: experimental
+description: Detects tools reading or copying /etc/shadow, which holds local password hashes.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1003.008/T1003.008.md
+author: detlab
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1003.008
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/cat'
+            - '/cp'
+            - '/head'
+            - '/tail'
+            - '/less'
+            - '/more'
+            - '/base64'
+            - '/xxd'
+            - '/strings'
+            - '/tar'
+            - '/zip'
+            - '/scp'
+            - '/nl'
+            - '/awk'
+            - '/sed'
+            - '/grep'
+    selection_file:
+        CommandLine|contains:
+            - '/etc/shadow'
+            - '/etc/gshadow'
+    condition: all of selection_*
+falsepositives:
+    - Backup jobs
+level: medium

@@ -1,0 +1,35 @@
+name: ssh-bruteforce
+title: SSH Password Brute Force
+description: Failed password and invalid user attempts against a real OpenSSH server, logged through syslog.
+mode: logs
+service:
+  image: alpine:3.20
+  entrypoint: sh
+  docker_args:
+  - --hostname
+  - sshd-host
+  command:
+  - -c
+  - apk add -q openssh rsyslog && ssh-keygen -A >/dev/null && echo 'root:Correct-Horse-1' | chpasswd && adduser -D alice && echo 'alice:Alice-Pass-1' | chpasswd && sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin yes/; s/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config && printf 'module(load="imuxsock")\n*.* /dev/stdout;RSYSLOG_TraditionalFileFormat\n' > /etc/rsyslog.conf && (rsyslogd -n &) && sleep 1 && exec /usr/sbin/sshd -D
+  ready: Server listening on
+  timeout: 180
+client:
+  image: alpine:3.20
+  setup:
+  - apk add -q sshpass openssh-client
+  commands:
+  - O='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o PreferredAuthentications=password -o PubkeyAuthentication=no'
+  - for p in winter2024 123456 password letmein qwerty; do sshpass -p $p ssh $O root@{service} true; done
+  - for u in admin oracle test; do sshpass -p x ssh $O $u@{service} true; done
+  - sshpass -p Alice-Pass-1 ssh $O alice@{service} true
+keep: sshd\[
+crowdsec:
+  log_type: syslog
+  parsers:
+  - crowdsecurity/syslog-logs
+  - crowdsecurity/sshd-logs
+  scenarios:
+  - crowdsecurity/ssh-bf
+tags:
+- attack.credential-access
+- attack.t1110.001

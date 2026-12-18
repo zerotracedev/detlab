@@ -1,0 +1,44 @@
+name: history-tampering
+title: Shell History Tampering
+rule_title: Shell History File Deleted Or Truncated
+description: Detects removal, truncation or redirection to /dev/null of shell history files.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- touch /root/.bash_history
+positive:
+- rm -f /root/.bash_history
+- ln -sf /dev/null /root/.bash_history
+- truncate -s 0 /root/.bash_history
+- sh -c 'cat /dev/null > /root/.bash_history'
+negative:
+- ls -la /root/.bash_history
+- cat /root/.bash_history
+- wc -l /root/.bash_history
+detection:
+  selection_hist:
+    CommandLine|contains:
+    - /.bash_history
+    - /.zsh_history
+    - /.ash_history
+    - /.sh_history
+    - /.history
+  selection_tool:
+    Image|endswith:
+    - /rm
+    - /ln
+    - /truncate
+    - /shred
+    - /unlink
+  selection_redirect:
+    CommandLine|re: '>\s*\S*/\.\w*history'
+  condition: selection_hist and (selection_tool or selection_redirect)
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.003/T1070.003.md
+tags:
+- attack.stealth
+- attack.t1070.003
+level: high
+falsepositives:
+- Users clearing their own history

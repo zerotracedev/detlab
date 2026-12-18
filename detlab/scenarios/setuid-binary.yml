@@ -1,0 +1,33 @@
+name: setuid-binary
+title: SetUID Or SetGID Bit Set Via Chmod
+rule_title: Potential SetUID Or SetGID Bit Set Via Chmod
+description: Detects chmod setting the setuid or setgid bit, which lets a binary run with its owner's privileges.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- cp /bin/busybox /tmp/sh
+positive:
+- chmod u+s /tmp/sh
+- chmod 4755 /tmp/sh
+- chmod +s /tmp/sh
+- chmod g+s /tmp/sh
+negative:
+- chmod 755 /tmp/sh
+- chmod u+x /tmp/sh
+- chmod 0644 /tmp/sh
+detection:
+  selection_img:
+    Image|endswith: /chmod
+  selection_mode:
+    CommandLine|re: \s([ugoa]*\+[rwxXt]*s[rwxXt]*|[2467][0-7]{3})\s
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.001/T1548.001.md
+tags:
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1548.001
+level: medium
+falsepositives:
+- Software installers setting the setuid bit on their own helpers

@@ -1,0 +1,50 @@
+name: sshd-config-weakening
+title: SSHD Configuration Change Enabling Root Or Password Login
+rule_title: Suspicious SSHD Configuration Change Enabling Root Or Password Login
+description: Detects command lines that enable root login, password authentication or empty passwords in the SSH server configuration.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- mkdir -p /etc/ssh/sshd_config.d
+- printf '#PermitRootLogin prohibit-password\n#PasswordAuthentication no\n' > /etc/ssh/sshd_config
+positive:
+- sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+- sh -c 'echo "PasswordAuthentication yes" >> /etc/ssh/sshd_config'
+- sh -c 'echo "PermitEmptyPasswords yes" > /etc/ssh/sshd_config.d/99-x.conf'
+negative:
+- grep PermitRootLogin /etc/ssh/sshd_config
+- sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+- cat /etc/ssh/sshd_config
+detection:
+  selection_file:
+    CommandLine|contains: sshd_config
+  selection_setting:
+    CommandLine|contains:
+    - PermitRootLogin yes
+    - PermitRootLogin=yes
+    - PasswordAuthentication yes
+    - PasswordAuthentication=yes
+    - PermitEmptyPasswords yes
+    - PermitEmptyPasswords=yes
+  filter_main_read_only:
+    Image|endswith:
+    - /grep
+    - /egrep
+    - /cat
+    - /less
+    - /more
+    - /head
+    - /tail
+    - /diff
+  condition: all of selection_* and not 1 of filter_main_*
+references:
+- https://man.openbsd.org/sshd_config
+tags:
+- attack.credential-access
+- attack.defense-impairment
+- attack.persistence
+- attack.t1556
+level: high
+falsepositives:
+- Provisioning of lab or rescue systems that intentionally allow password login

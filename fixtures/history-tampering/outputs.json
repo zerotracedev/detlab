@@ -1,0 +1,9 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "truncate: /root/.bash_history: truncate: Invalid argument\n",
+  "pos_03": "",
+  "neg_00": "-rw-r--r--    1 root     root             0 Dec 18 19:55 /root/.bash_history\n",
+  "neg_01": "",
+  "neg_02": "0 /root/.bash_history\n"
+}

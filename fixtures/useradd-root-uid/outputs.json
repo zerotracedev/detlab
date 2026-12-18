@@ -1,0 +1,9 @@
+{
+  "pos_00": "useradd warning: backdoor1's uid 0 outside of the UID_MIN 1000 and UID_MAX 60000 range.\n",
+  "pos_01": "useradd warning: backdoor2's uid 0 outside of the UID_MIN 1000 and UID_MAX 60000 range.\n",
+  "pos_02": "useradd warning: backdoor3's uid 0 outside of the UID_MIN 1000 and UID_MAX 60000 range.\n",
+  "pos_03": "",
+  "neg_00": "",
+  "neg_01": "",
+  "neg_02": ""
+}

@@ -1,0 +1,49 @@
+name: shadow-file-read
+title: Shadow Password File Read Or Copied
+rule_title: Potential Credential Dumping Via Shadow File Access
+description: Detects tools reading or copying /etc/shadow, which holds local password hashes.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+positive:
+- cat /etc/shadow
+- cp /etc/shadow /tmp/s
+- head -n 3 /etc/shadow
+- base64 /etc/shadow
+negative:
+- cat /etc/passwd
+- ls -l /etc/shadow
+- stat /etc/shadow
+detection:
+  selection_img:
+    Image|endswith:
+    - /cat
+    - /cp
+    - /head
+    - /tail
+    - /less
+    - /more
+    - /base64
+    - /xxd
+    - /strings
+    - /tar
+    - /zip
+    - /scp
+    - /nl
+    - /awk
+    - /sed
+    - /grep
+  selection_file:
+    CommandLine|contains:
+    - /etc/shadow
+    - /etc/gshadow
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1003.008/T1003.008.md
+tags:
+- attack.credential-access
+- attack.t1003.008
+level: medium
+falsepositives:
+- Backup jobs

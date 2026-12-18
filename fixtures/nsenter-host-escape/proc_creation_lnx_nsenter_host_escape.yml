@@ -1,5 +1,5 @@
 title: Suspicious Nsenter Execution Targeting Host PID 1 Namespaces
-id: 0a58886a-0797-4672-a6c8-af74a322381e
+id: a629445f-b8ac-4d4f-8170-163fdcd0bf24
 status: experimental
 description: Detects nsenter entering the mount namespace of PID 1, a common container escape once a container runs privileged with the host PID namespace.
 references:

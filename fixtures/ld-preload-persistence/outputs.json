@@ -1,0 +1,7 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "/tmp/x.so\n",
+  "neg_00": "cat: can't open '/etc/ld.so.preload': No such file or directory\n",
+  "neg_01": "ls: /etc/ld.so.preload: No such file or directory\n"
+}

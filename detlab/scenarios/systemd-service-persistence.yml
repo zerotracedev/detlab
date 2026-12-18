@@ -1,0 +1,48 @@
+name: systemd-service-persistence
+title: Systemd Service Unit Written
+rule_title: Potential Persistence Via Systemd Service Unit
+description: Detects processes writing a .service unit into a systemd unit directory.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- mkdir -p /etc/systemd/system
+- printf '[Service]\nExecStart=/tmp/.x\n' > /tmp/evil.service
+positive:
+- cp /tmp/evil.service /etc/systemd/system/evil.service
+- sh -c 'cat /tmp/evil.service > /etc/systemd/system/evil2.service'
+- sh -c 'tee /etc/systemd/system/evil3.service < /tmp/evil.service'
+negative:
+- ls /etc/systemd/system/
+- cat /etc/systemd/system/evil.service
+detection:
+  selection_dir:
+    CommandLine|contains:
+    - /etc/systemd/system/
+    - /lib/systemd/system/
+    - /usr/lib/systemd/system/
+    - /.config/systemd/user/
+  selection_unit:
+    CommandLine|contains: .service
+  selection_write_tool:
+    Image|endswith:
+    - /tee
+    - /cp
+    - /mv
+    - /install
+    - /sed
+    - /dd
+    - /curl
+    - /wget
+  selection_write_redirect:
+    CommandLine|re: '>>?\s*\S*systemd/(system|user)/\S+\.service'
+  condition: selection_dir and selection_unit and 1 of selection_write_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1543.002/T1543.002.md
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1543.002
+level: medium
+falsepositives:
+- Package managers and configuration management

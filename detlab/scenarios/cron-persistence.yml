@@ -1,0 +1,54 @@
+name: cron-persistence
+title: Cron Job Persistence
+rule_title: Potential Persistence Via Cron Job
+description: Detects crontab being replaced from standard input and processes writing into system cron locations.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- mkdir -p /etc/cron.d
+- echo '* * * * * root /tmp/.x' > /tmp/job
+positive:
+- sh -c 'echo "* * * * * /tmp/.x" | crontab -'
+- sh -c 'echo "* * * * * root /tmp/.x" >> /etc/crontab'
+- cp /tmp/job /etc/cron.d/job
+- sh -c '(crontab -l; echo "@reboot /tmp/.x") | crontab -'
+negative:
+- crontab -l
+- cat /etc/crontab
+- ls /etc/cron.d
+detection:
+  selection_stdin_img:
+    Image|endswith: /crontab
+  selection_stdin_cli:
+    CommandLine|endswith: ' -'
+  selection_file:
+    CommandLine|contains:
+    - /etc/crontab
+    - /etc/cron.d/
+    - /etc/cron.hourly/
+    - /etc/cron.daily/
+    - /var/spool/cron
+  selection_write_tool:
+    Image|endswith:
+    - /tee
+    - /cp
+    - /mv
+    - /install
+    - /sed
+    - /dd
+    - /curl
+    - /wget
+  selection_write_redirect:
+    CommandLine|re: '>>?\s*\S*/(etc/cron|var/spool/cron)'
+  condition: all of selection_stdin_* or (selection_file and 1 of selection_write_*)
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1053.003/T1053.003.md
+tags:
+- attack.persistence
+- attack.execution
+- attack.privilege-escalation
+- attack.t1053.003
+level: medium
+falsepositives:
+- Package installation and configuration management writing cron files

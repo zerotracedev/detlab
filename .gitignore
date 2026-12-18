@@ -1,5 +1,7 @@
 __pycache__/
 *.egg-info/
-fixtures/*/trace/
-fixtures/*/setup.log
+build/
 .venv/
+fixtures/*/trace/
+fixtures/*/prepare.log
+export/
