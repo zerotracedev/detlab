@@ -115,11 +115,11 @@ def render_text(rep):
         lines.append(f"{r['scenario']:<{w}}  {_status(r):<8} {r['detected']}/{r['positives']} cases  "
                      f"{len(r['rules'])} rules  {len(r['false_positive_rules'])} FP rules  {','.join(r['techniques'])}")
         for h in r["rules"][:5]:
-            lines.append(f"{'':<{w}}    + [{(h['level'] or '?')[:4]}] {h['title']} ({h['detected']}/{h['of']})")
+            lines.append(f"{'':<{w}}    + [{(h['level'] or '?')[:4]:<4}] {h['title']} ({h['detected']}/{h['of']})")
         for c in r["missed_commands"]:
             lines.append(f"{'':<{w}}    - missed: {c}")
         for f in r["false_positive_rules"]:
-            lines.append(f"{'':<{w}}    ! FP [{(f['level'] or '?')[:4]}] {f['title']} on {f['commands'][0]}")
+            lines.append(f"{'':<{w}}    ! FP [{(f['level'] or '?')[:4]:<4}] {f['title']} on {f['commands'][0]}")
     s = rep["summary"]
     lines.append("")
     lines.append(f"{s['detected_cases']}/{s['positive_cases']} attack cases detected; "

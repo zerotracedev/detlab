@@ -1,0 +1,32 @@
+name: ssh-tunnel
+title: SSH Port Forwarding Or SOCKS Tunnel
+rule_title: SSH Tunnel Or Port Forwarding Via Command Line
+description: Detects the ssh client opening remote, local or dynamic (SOCKS) port forwards, a common way to tunnel C2 or pivot traffic out of a network.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace openssh-client
+positive:
+- ssh -N -R 9000:127.0.0.1:22 -o BatchMode=yes -o ConnectTimeout=2 -p 1 tunnel@127.0.0.1
+- ssh -fN -D 1080 -o BatchMode=yes -p 1 u@127.0.0.1
+- ssh -L 3306:10.0.0.5:3306 -N -o BatchMode=yes -p 1 u@127.0.0.1
+- ssh -o BatchMode=yes -p 1 -R0.0.0.0:8080:localhost:80 u@127.0.0.1
+negative:
+- ssh -V
+- ssh -o BatchMode=yes -o ConnectTimeout=2 -p 1 admin@127.0.0.1 uptime
+- ssh -l admin -o BatchMode=yes -p 1 127.0.0.1 true
+detection:
+  selection_img:
+    Image|endswith: /ssh
+  selection_fwd:
+    CommandLine|re: \s-[1246AaCfGgKkMNnqsTtVvXxYy]*[RLD]\s?\S
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1572/T1572.md
+- https://man.openbsd.org/ssh
+tags:
+- attack.command-and-control
+- attack.t1572
+level: medium
+falsepositives:
+- Administrators forwarding database or web ports for maintenance

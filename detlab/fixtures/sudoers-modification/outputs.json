@@ -1,0 +1,13 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "x ALL=(ALL:ALL) ALL\n",
+  "pos_03": "",
+  "pos_04": "",
+  "neg_00": " execute any command\n# %sudo\tALL=(ALL:ALL) ALL\n\n## Uncomment to allow any user to run sudo if they know the password\n## of the user they are running the command as (root by default).\n# Defaults targetpw  # Ask for the password of the target user\n# ALL ALL=(ALL:ALL) ALL  # WARNING: only use this together with 'Defaults targetpw'\n\n## Read drop-in files from /etc/sudoers.d\n@includedir /etc/sudoers.d\n",
+  "neg_01": "",
+  "neg_02": "/etc/sudoers: parsed OK\n",
+  "neg_03": "total 8\ndrwxr-x---    2 root     root          4096 Dec 19 07:28 .\ndrwxr-xr-x    1 root     root          4096 Dec 19 07:31 ..\n",
+  "neg_04": "",
+  "neg_05": "# %wheel ALL=(ALL:ALL) NOPASSWD: ALL\n"
+}

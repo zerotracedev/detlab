@@ -1,0 +1,31 @@
+title: Suspicious Base64 Decoded Payload Executed By Shell
+id: 8f74e0f7-61a3-40e9-acd5-49a55060f248
+status: experimental
+description: Detects base64 decoding piped into a shell or used in command substitution.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1140/T1140.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.stealth
+    - attack.t1140
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/ash'
+            - '/zsh'
+            - '/busybox'
+    selection_b64:
+        CommandLine|re: 'base64\s+(-d|--decode)\s*(\|\s*(ba|da|a|z)?sh\b|\))'
+    condition: all of selection_*
+falsepositives:
+    - Unknown
+level: high

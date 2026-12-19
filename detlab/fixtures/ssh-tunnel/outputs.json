@@ -1,0 +1,9 @@
+{
+  "pos_00": "ssh: connect to host 127.0.0.1 port 1: Connection refused\n",
+  "pos_01": "ssh: connect to host 127.0.0.1 port 1: Connection refused\n",
+  "pos_02": "ssh: connect to host 127.0.0.1 port 1: Connection refused\n",
+  "pos_03": "Pseudo-terminal will not be allocated because stdin is not a terminal.\nssh: connect to host 127.0.0.1 port 1: Connection refused\n",
+  "neg_00": "OpenSSH_9.7p1, OpenSSL 3.3.7 7 Apr 2026\n",
+  "neg_01": "ssh: connect to host 127.0.0.1 port 1: Connection refused\n",
+  "neg_02": "ssh: connect to host 127.0.0.1 port 1: Connection refused\n"
+}

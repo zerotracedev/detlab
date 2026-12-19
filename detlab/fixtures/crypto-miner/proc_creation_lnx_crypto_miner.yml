@@ -1,0 +1,34 @@
+title: Potential Cryptocurrency Miner Execution Via Command Line
+id: fd7613c3-4b1c-4f1e-aca1-f2fd61aabc9a
+status: experimental
+description: Detects command lines carrying mining pool URLs or miner-specific options, whatever the binary is renamed to.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1496/T1496.md
+    - https://xmrig.com/docs/miner/command-line-options
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.impact
+    - attack.t1496
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains:
+            - 'stratum+tcp://'
+            - 'stratum+ssl://'
+            - 'stratum+tls://'
+            - 'stratum2+tcp://'
+            - '--donate-level'
+            - '--cpu-max-threads-hint'
+            - '--randomx-'
+            - '--nicehash'
+            - ' -a cryptonight'
+            - ' -a rx/0'
+            - '--algo=rx'
+            - '--coin='
+    condition: selection
+falsepositives:
+    - Intentional mining on hosts you own
+level: high

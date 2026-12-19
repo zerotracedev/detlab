@@ -1,0 +1,46 @@
+name: crypto-miner
+title: Cryptocurrency Miner Execution
+rule_title: Potential Cryptocurrency Miner Execution Via Command Line
+description: Detects command lines carrying mining pool URLs or miner-specific options, whatever the binary is renamed to.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/xmrig && chmod +x /usr/local/bin/xmrig
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/cpuminer && chmod +x /usr/local/bin/cpuminer
+- mkdir -p /tmp/.k && cp /usr/local/bin/xmrig /tmp/.k/kworker
+positive:
+- xmrig -o stratum+tcp://pool.example:3333 -u wallet -p x
+- xmrig --url pool.example:443 --donate-level 1 --tls
+- /tmp/.k/kworker -o stratum+ssl://198.51.100.7:443 -u 4AbC --cpu-max-threads-hint 75
+- cpuminer -a cryptonight -o stratum+tcp://pool.example:4444 -u w
+negative:
+- nproc
+- top -b -n 1
+- xmrig --version
+- cpuminer --help
+detection:
+  selection:
+    CommandLine|contains:
+    - stratum+tcp://
+    - stratum+ssl://
+    - stratum+tls://
+    - stratum2+tcp://
+    - --donate-level
+    - --cpu-max-threads-hint
+    - --randomx-
+    - --nicehash
+    - ' -a cryptonight'
+    - ' -a rx/0'
+    - --algo=rx
+    - --coin=
+  condition: selection
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1496/T1496.md
+- https://xmrig.com/docs/miner/command-line-options
+tags:
+- attack.impact
+- attack.t1496
+level: high
+falsepositives:
+- Intentional mining on hosts you own

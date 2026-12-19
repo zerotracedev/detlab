@@ -1,0 +1,57 @@
+title: Linux Security Service Or Audit Disabled Via Command Line
+id: b474d6f1-cde7-4fbc-addf-8bfbbab6d5bc
+status: experimental
+description: Detects stopping, disabling or masking EDR, audit, logging and firewall services, clearing audit rules, setting SELinux permissive or disabling ufw.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_svc_img:
+        Image|endswith:
+            - '/systemctl'
+            - '/service'
+            - '/rc-service'
+    selection_svc_action:
+        CommandLine|re: '\s(stop|disable|mask|kill)(\s|$)'
+    selection_svc_name:
+        CommandLine|contains:
+            - 'auditd'
+            - 'falcon-sensor'
+            - 'wazuh-agent'
+            - 'ossec'
+            - 'osqueryd'
+            - 'sysmon'
+            - 'clamav'
+            - 'clamd'
+            - 'apparmor'
+            - 'firewalld'
+            - 'ufw'
+            - 'crowdsec'
+            - 'elastic-agent'
+            - 'filebeat'
+            - 'rsyslog'
+            - 'syslog-ng'
+            - 'sentinelone'
+            - 'cbagentd'
+            - 'mdatp'
+            - 'fail2ban'
+    selection_auditctl:
+        Image|endswith: '/auditctl'
+        CommandLine|re: '\s-(D|e\s*0)(\s|$)'
+    selection_selinux:
+        Image|endswith: '/setenforce'
+        CommandLine|re: '\s(0|[Pp]ermissive)$'
+    selection_ufw:
+        Image|endswith: '/ufw'
+        CommandLine|endswith: ' disable'
+    condition: all of selection_svc_* or selection_auditctl or selection_selinux or selection_ufw
+falsepositives:
+    - Maintenance windows where administrators restart agents (restart is not matched)
+level: high

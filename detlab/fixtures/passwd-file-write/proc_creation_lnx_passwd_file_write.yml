@@ -1,0 +1,26 @@
+title: Direct Write To Passwd Shadow Or Group File
+id: 735947d3-04b6-4e2b-982f-f801eb8f26be
+status: experimental
+description: Detects command lines that append to or overwrite /etc/passwd, /etc/shadow or /etc/group without useradd, a quick way to add a root account or blank a password.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1136.001/T1136.001.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1136.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        - CommandLine|re: '>\s*/etc/(passwd|shadow|group|gshadow)(\s|$)'
+        - Image|endswith: '[''/tee'', ''/cp'', ''/mv'', ''/install'']'
+          CommandLine|re: '\s/etc/(passwd|shadow|group|gshadow)$'
+        - Image|endswith: '/sed'
+          CommandLine|re: '\s-i.*\s/etc/(passwd|shadow|group|gshadow)'
+    condition: selection
+falsepositives:
+    - Configuration management managing account files
+level: high

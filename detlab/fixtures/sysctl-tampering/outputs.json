@@ -1,0 +1,13 @@
+{
+  "pos_00": "sysctl: error setting key 'kernel.randomize_va_space': Read-only file system\n",
+  "pos_01": "sh: can't create /proc/sys/kernel/randomize_va_space: Read-only file system\n",
+  "pos_02": "sysctl: error setting key 'kernel.yama.ptrace_scope': Read-only file system\n",
+  "pos_03": "sysctl: error setting key 'kernel.kptr_restrict': Read-only file system\n",
+  "pos_04": "sh: can't create /proc/sys/kernel/dmesg_restrict: Read-only file system\n",
+  "pos_05": "sysctl: error setting key 'kernel.unprivileged_bpf_disabled': Read-only file system\n",
+  "neg_00": "it_memory = 0\nvm.overcommit_ratio = 50\nvm.page-cluster = 3\nvm.page_lock_unfairness = 5\nvm.panic_on_oom = 0\nvm.percpu_pagelist_high_fraction = 0\nvm.stat_interval = 1\nvm.swappiness = 60\nvm.unprivileged_userfaultfd = 0\nvm.user_reserve_kbytes = 131072\nvm.vfs_cache_pressure = 100\nvm.vfs_cache_pressure_denom = 100\nvm.watermark_boost_factor = 15000\nvm.watermark_scale_factor = 10\nvm.zone_reclaim_mode = 0\n",
+  "neg_01": "kernel.randomize_va_space = 2\n",
+  "neg_02": "sysctl: error setting key 'net.ipv4.ip_forward': Read-only file system\n",
+  "neg_03": "2\n",
+  "neg_04": "sysctl: error setting key 'kernel.randomize_va_space': Read-only file system\n"
+}

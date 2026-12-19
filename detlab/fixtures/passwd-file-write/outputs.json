@@ -1,0 +1,12 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "",
+  "pos_04": "toor:x:0:0::/root:/bin/sh\n",
+  "neg_00": "9:13:news:/usr/lib/news:/sbin/nologin\nuucp:x:10:14:uucp:/var/spool/uucppublic:/sbin/nologin\ncron:x:16:16:cron:/var/spool/cron:/sbin/nologin\nftp:x:21:21::/var/lib/ftp:/sbin/nologin\nsshd:x:22:22:sshd:/dev/null:/sbin/nologin\ngames:x:35:35:games:/usr/games:/sbin/nologin\nntp:x:123:123:NTP:/var/empty:/sbin/nologin\nguest:x:405:100:guest:/dev/null:/sbin/nologin\nnobody:x:65534:65534:nobody:/:/sbin/nologin\n",
+  "neg_01": "root:x:0:0:root:/root:/bin/sh\n",
+  "neg_02": "",
+  "neg_03": "root\nbin\ndaemon\nlp\nsync\nshutdown\nhalt\nmail\nnews\nuucp\ncron\nftp\nsshd\ngames\nntp\nguest\nnobody\n",
+  "neg_04": ""
+}

@@ -1,0 +1,23 @@
+title: Kernel Security Setting Disabled Via Sysctl Or Procfs
+id: bb8e46d1-50a3-431e-80ec-cbefbc7fe29f
+status: experimental
+description: Detects ASLR, ptrace scope, kernel pointer or dmesg restrictions being set to 0 with sysctl or by writing to /proc/sys.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+    - https://www.kernel.org/doc/html/latest/admin-guide/sysctl/kernel.html
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        - CommandLine|re: '(randomize_va_space|ptrace_scope|kptr_restrict|dmesg_restrict|unprivileged_bpf_disabled)\s*=\s*0(\s|$)'
+        - CommandLine|re: '\b0\s*>\s*/proc/sys/kernel/(yama/)?(randomize_va_space|ptrace_scope|kptr_restrict|dmesg_restrict|unprivileged_bpf_disabled)'
+    condition: selection
+falsepositives:
+    - Debugging or exploit development hosts
+level: high

@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+from . import runner
+
 SIGMA_FIELDS = ("Image", "CommandLine", "ParentImage", "ParentCommandLine")
 
 
@@ -13,9 +15,7 @@ def crowdsec(sc, fixture_dir, dest):
     """Write a CrowdSec hubtest skeleton: .tests/<name>/{config.yaml,<name>.log}."""
     if sc["mode"] != "logs":
         raise ValueError("crowdsec export needs a logs scenario")
-    log = Path(fixture_dir) / sc["name"] / f"{sc['name']}.log"
-    if not log.exists():
-        raise FileNotFoundError(f"{log} not found; run `detlab run {sc['name']}` first")
+    log = runner.fixture_file(sc["name"], fixture_dir, f"{sc['name']}.log")
     cs = sc.get("crowdsec", {})
     test_dir = Path(dest) / ".tests" / sc["name"]
     test_dir.mkdir(parents=True, exist_ok=True)

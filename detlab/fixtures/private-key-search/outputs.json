@@ -1,0 +1,11 @@
+{
+  "pos_00": "/root/.ssh/id_rsa\n",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "",
+  "pos_04": "",
+  "neg_00": "/etc/modprobe.d/i386.conf\n/etc/modprobe.d/kms.conf\n/etc/modprobe.d/blacklist.conf\n/etc/modprobe.d/aliases.conf\n/etc/nsswitch.conf\n/etc/udhcpc/udhcpc.conf\n/etc/sysctl.conf\n/etc/resolv.conf\n",
+  "neg_01": "grep: /etc/ssh: No such file or directory\n",
+  "neg_02": "total 12\ndrwxr-xr-x    2 root     root          4096 Dec 19 07:29 .\ndrwx------    1 root     root          4096 Dec 19 07:29 ..\n-rw-r--r--    1 root     root             2 Dec 19 07:29 id_rsa\n",
+  "neg_03": "k\n"
+}

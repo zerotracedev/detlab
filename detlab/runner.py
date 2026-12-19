@@ -133,10 +133,22 @@ chown -R "$HOST_UID:$HOST_GID" /lab
     return work / "events.jsonl", events
 
 
+BUILTIN_FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def fixture_file(name, out_dir, filename):
+    """Path of a captured file: your own capture in out_dir first, then the one shipped with detlab."""
+    path = Path(out_dir) / name / filename
+    if path.exists():
+        return path
+    builtin = BUILTIN_FIXTURES / name / filename
+    if builtin.exists():
+        return builtin
+    raise FileNotFoundError(f"{path} not found; run `detlab run {name}` first")
+
+
 def load_events(name, out_dir):
-    path = Path(out_dir) / name / "events.jsonl"
-    if not path.exists():
-        raise FileNotFoundError(f"{path} not found; run `detlab run {name}` first")
+    path = fixture_file(name, out_dir, "events.jsonl")
     return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
 
 

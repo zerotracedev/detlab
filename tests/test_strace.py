@@ -36,3 +36,15 @@ class StraceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BracketInArgument(unittest.TestCase):
+    def test_bracket_inside_argument_keeps_full_argv(self):
+        line = '1  execve("/bin/sed", ["sed", "-i", "s/^root:[^:]*:/root::/", "/etc/shadow"], 0x7ffd /* 5 vars */) = 0\n'
+        ev = strace.parse(line)[0]
+        self.assertEqual(ev["argv"], ["sed", "-i", "s/^root:[^:]*:/root::/", "/etc/shadow"])
+        self.assertEqual(ev["CommandLine"], "sed -i s/^root:[^:]*:/root::/ /etc/shadow")
+
+    def test_truncated_argv_list(self):
+        line = '1  execve("/bin/echo", ["echo", "a"...], 0x7ffd /* 5 vars */) = 0\n'
+        self.assertEqual(strace.parse(line)[0]["argv"], ["echo", "a"])

@@ -1,0 +1,41 @@
+name: docker-socket-abuse
+title: Container Engine Socket Accessed Directly
+rule_title: Docker Or Podman API Socket Accessed Via Curl Or Socat
+description: Detects curl, socat, wget or netcat talking to the Docker or Podman API socket, which from inside a container is a full host takeover.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace curl socat
+positive:
+- curl -s --max-time 2 --unix-socket /var/run/docker.sock http://localhost/containers/json
+- curl -s --max-time 2 --unix-socket /var/run/docker.sock -X POST -H Content-Type:application/json -d '{"Image":"alpine","HostConfig":{"Privileged":true}}' http://localhost/containers/create
+- curl -s --max-time 2 --unix-socket /run/podman/podman.sock http://localhost/v4.0.0/libpod/info
+- socat -T2 - UNIX-CONNECT:/var/run/docker.sock
+negative:
+- curl -s --max-time 2 http://127.0.0.1:1/
+- ls -la /var/run/
+- curl -s --max-time 2 --unix-socket /run/snapd.socket http://localhost/v2/snaps
+detection:
+  selection_img:
+    Image|endswith:
+    - /curl
+    - /socat
+    - /wget
+    - /nc
+    - /ncat
+  selection_sock:
+    CommandLine|contains:
+    - docker.sock
+    - podman.sock
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1610/T1610.md
+- https://docs.docker.com/engine/security/protect-access/
+tags:
+- attack.execution
+- attack.privilege-escalation
+- attack.t1610
+- attack.t1611
+level: high
+falsepositives:
+- Monitoring agents that query the Docker API with curl

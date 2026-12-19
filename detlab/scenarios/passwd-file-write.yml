@@ -1,0 +1,42 @@
+name: passwd-file-write
+title: Account Database Edited Directly
+rule_title: Direct Write To Passwd Shadow Or Group File
+description: Detects command lines that append to or overwrite /etc/passwd, /etc/shadow or /etc/group without useradd, a quick way to add a root account or blank a password.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- cp /etc/passwd /tmp/passwd.new
+positive:
+- sh -c 'echo "toor:x:0:0::/root:/bin/sh" >> /etc/passwd'
+- sh -c 'echo "toor::19000:0:99999:7:::" >> /etc/shadow'
+- sed -i 's/^root:[^:]*:/root::/' /etc/shadow
+- cp /tmp/passwd.new /etc/passwd
+- sh -c 'echo "toor:x:0:0::/root:/bin/sh" | tee -a /etc/passwd'
+negative:
+- cat /etc/passwd
+- grep root /etc/passwd
+- cp /etc/passwd /tmp/passwd.bak
+- 'awk -F: ''{print $1}'' /etc/passwd'
+- sh -c 'grep root /etc/passwd > /tmp/r'
+detection:
+  selection:
+  - CommandLine|re: '>\s*/etc/(passwd|shadow|group|gshadow)(\s|$)'
+  - Image|endswith:
+    - /tee
+    - /cp
+    - /mv
+    - /install
+    CommandLine|re: \s/etc/(passwd|shadow|group|gshadow)$
+  - Image|endswith: /sed
+    CommandLine|re: \s-i.*\s/etc/(passwd|shadow|group|gshadow)
+  condition: selection
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1136.001/T1136.001.md
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1136.001
+level: high
+falsepositives:
+- Configuration management managing account files

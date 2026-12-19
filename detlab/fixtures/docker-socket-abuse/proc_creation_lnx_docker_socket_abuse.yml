@@ -1,0 +1,33 @@
+title: Docker Or Podman API Socket Accessed Via Curl Or Socat
+id: 7d1d6b29-42e7-478a-bbd3-3c105a92fadb
+status: experimental
+description: Detects curl, socat, wget or netcat talking to the Docker or Podman API socket, which from inside a container is a full host takeover.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1610/T1610.md
+    - https://docs.docker.com/engine/security/protect-access/
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.execution
+    - attack.privilege-escalation
+    - attack.t1610
+    - attack.t1611
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/curl'
+            - '/socat'
+            - '/wget'
+            - '/nc'
+            - '/ncat'
+    selection_sock:
+        CommandLine|contains:
+            - 'docker.sock'
+            - 'podman.sock'
+    condition: all of selection_*
+falsepositives:
+    - Monitoring agents that query the Docker API with curl
+level: high

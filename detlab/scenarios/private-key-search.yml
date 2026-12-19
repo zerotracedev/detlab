@@ -1,0 +1,47 @@
+name: private-key-search
+title: Search For Private Keys
+rule_title: Private Key File Search Via Find Or Grep
+description: Detects find or grep looking for SSH private keys, PEM files or PRIVATE KEY headers across the file system.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- mkdir -p /root/.ssh && echo k > /root/.ssh/id_rsa
+positive:
+- find / -xdev -name "id_rsa*"
+- find / -xdev -name "*.pem" -type f
+- grep -rl "BEGIN RSA PRIVATE KEY" /etc /root
+- grep -rIl "PRIVATE KEY-----" /root
+- find /home /root -name id_ed25519
+negative:
+- find /etc -name "*.conf"
+- grep -r PermitRootLogin /etc/ssh
+- ls -la /root/.ssh
+- cat /root/.ssh/id_rsa
+detection:
+  selection_img:
+    Image|endswith:
+    - /find
+    - /grep
+    - /egrep
+    - /rg
+    - /locate
+    - /plocate
+  selection_key:
+    CommandLine|contains:
+    - id_rsa
+    - id_dsa
+    - id_ecdsa
+    - id_ed25519
+    - '*.pem'
+    - '*.ppk'
+    - PRIVATE KEY
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1552.004/T1552.004.md
+tags:
+- attack.credential-access
+- attack.t1552.004
+level: medium
+falsepositives:
+- Certificate inventory scripts

@@ -1,9 +1,0 @@
-{
-  "pos_00": "root:*::0:::::\nbin:!::0:::::\ndaemon:!::0:::::\nlp:!::0:::::\nsync:!::0:::::\nshutdown:!::0:::::\nhalt:!::0:::::\nmail:!::0:::::\nnews:!::0:::::\nuucp:!::0:::::\ncron:!::0:::::\nftp:!::0:::::\nsshd:!::0:::::\ngames:!::0:::::\nntp:!::0:::::\nguest:!::0:::::\nnobody:!::0:::::\n",
-  "pos_01": "",
-  "pos_02": "root:*::0:::::\nbin:!::0:::::\ndaemon:!::0:::::\n",
-  "pos_03": "cm9vdDoqOjowOjo6OjoKYmluOiE6OjA6Ojo6OgpkYWVtb246ITo6MDo6Ojo6CmxwOiE6OjA6Ojo6\nOgpzeW5jOiE6OjA6Ojo6OgpzaHV0ZG93bjohOjowOjo6OjoKaGFsdDohOjowOjo6OjoKbWFpbDoh\nOjowOjo6OjoKbmV3czohOjowOjo6OjoKdXVjcDohOjowOjo6OjoKY3JvbjohOjowOjo6OjoKZnRw\nOiE6OjA6Ojo6Ogpzc2hkOiE6OjA6Ojo6OgpnYW1lczohOjowOjo6OjoKbnRwOiE6OjA6Ojo6Ogpn\ndWVzdDohOjowOjo6OjoKbm9ib2R5OiE6OjA6Ojo6Ogo=\n",
-  "neg_00": "9:13:news:/usr/lib/news:/sbin/nologin\nuucp:x:10:14:uucp:/var/spool/uucppublic:/sbin/nologin\ncron:x:16:16:cron:/var/spool/cron:/sbin/nologin\nftp:x:21:21::/var/lib/ftp:/sbin/nologin\nsshd:x:22:22:sshd:/dev/null:/sbin/nologin\ngames:x:35:35:games:/usr/games:/sbin/nologin\nntp:x:123:123:NTP:/var/empty:/sbin/nologin\nguest:x:405:100:guest:/dev/null:/sbin/nologin\nnobody:x:65534:65534:nobody:/:/sbin/nologin\n",
-  "neg_01": "-rw-r-----    1 root     shadow         260 Apr 15  2026 /etc/shadow\n",
-  "neg_02": "  File: /etc/shadow\n  Size: 260       \tBlocks: 8          IO Block: 4096   regular file\nDevice: 6bh/107d\tInode: 18110166    Links: 1\nAccess: (0640/-rw-r-----)  Uid: (    0/    root)   Gid: (   42/  shadow)\nAccess: 2026-04-15 16:09:52.000000000 +0000\nModify: 2026-04-15 16:09:52.000000000 +0000\nChange: 2026-12-14 20:14:31.783012423 +0000\n"
-}

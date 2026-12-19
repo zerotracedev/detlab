@@ -1,0 +1,34 @@
+name: proc-mount-hiding
+title: Process Hidden By Mounting Over /proc/PID
+rule_title: Process Hiding Via Mount Over Proc PID Directory
+description: Detects mount over a /proc/<pid> directory, which hides that process from ps, top and most tools that read /proc.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- mkdir -p /tmp/empty
+positive:
+- mount -o bind /tmp/empty /proc/1
+- mount --bind /tmp/empty /proc/77/
+- mount -n --bind /tmp/empty /proc/4242
+- mount -t tmpfs none /proc/1
+negative:
+- mount
+- mount -t tmpfs tmpfs /mnt
+- mount -o remount,rw /
+- cat /proc/mounts
+detection:
+  selection_img:
+    Image|endswith: /mount
+  selection_target:
+    CommandLine|re: \s/proc/[0-9]+/?(\s|$)
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1564/T1564.md
+- https://www.sandflysecurity.com/blog/detecting-linux-binary-file-system-bind-mount-process-masquerading/
+tags:
+- attack.stealth
+- attack.t1564
+level: high
+falsepositives:
+- Unknown

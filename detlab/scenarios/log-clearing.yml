@@ -1,0 +1,52 @@
+name: log-clearing
+title: Security Log Files Cleared Or Deleted
+rule_title: Linux Security Log File Truncated Or Deleted
+description: Detects truncating, overwriting, shredding or deleting authentication, login and audit logs to remove evidence.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace coreutils
+- mkdir -p /var/log/audit /var/log/nginx && for f in auth.log secure wtmp lastlog syslog messages audit/audit.log nginx/access.log.3.gz; do echo x > /var/log/$f; done
+positive:
+- truncate -s 0 /var/log/auth.log
+- sh -c 'cat /dev/null > /var/log/wtmp'
+- sh -c '> /var/log/lastlog'
+- rm -f /var/log/secure
+- shred -u /var/log/syslog
+- sh -c 'echo > /var/log/audit/audit.log'
+negative:
+- tail -n 5 /var/log/messages
+- ls -la /var/log
+- cp /var/log/auth.log /tmp/auth.copy
+- sh -c 'echo test >> /var/log/messages'
+- rm -f /var/log/nginx/access.log.3.gz
+- sh -c 'grep sshd /var/log/auth.log > /tmp/out'
+detection:
+  selection_file:
+    CommandLine|contains:
+    - /var/log/auth.log
+    - /var/log/secure
+    - /var/log/wtmp
+    - /var/log/btmp
+    - /var/log/lastlog
+    - /var/log/utmp
+    - /var/log/syslog
+    - /var/log/messages
+    - /var/log/audit/audit.log
+    - /var/log/kern.log
+  selection_action:
+  - Image|endswith:
+    - /truncate
+    - /shred
+    - /rm
+    - /unlink
+  - CommandLine|re: (^|[^>0-9&])>\s*/var/log/
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070/T1070.md
+tags:
+- attack.stealth
+- attack.t1070
+level: high
+falsepositives:
+- Manual log cleanup on test systems

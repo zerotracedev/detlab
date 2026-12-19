@@ -1,0 +1,44 @@
+name: sudoers-modification
+title: Sudoers File Modified
+rule_title: Suspicious Sudoers File Modification
+description: Detects command lines that write to /etc/sudoers or /etc/sudoers.d, for example to grant passwordless root to an attacker-controlled account.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace sudo
+- 'printf ''x ALL=(ALL) NOPASSWD: ALL\n'' > /tmp/s'
+positive:
+- sh -c 'echo "backdoor ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers'
+- 'sh -c ''echo "www-data ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/90-x'''
+- sh -c 'echo "x ALL=(ALL:ALL) ALL" | tee -a /etc/sudoers'
+- 'sed -i ''s/^# %wheel ALL=(ALL:ALL) NOPASSWD: ALL/%wheel ALL=(ALL:ALL) NOPASSWD: ALL/'' /etc/sudoers'
+- cp /tmp/s /etc/sudoers.d/zz
+negative:
+- cat /etc/sudoers
+- grep -r NOPASSWD /etc/sudoers.d
+- visudo -c
+- ls -la /etc/sudoers.d
+- cp /etc/sudoers /tmp/sudoers.bak
+- sed -n '/NOPASSWD/p' /etc/sudoers
+detection:
+  selection:
+  - CommandLine|re: '>\s*/etc/sudoers'
+  - Image|endswith:
+    - /tee
+    - /cp
+    - /mv
+    - /install
+    CommandLine|re: \s/etc/sudoers(\.d/\S*)?$
+  - Image|endswith: /sed
+    CommandLine|re: \s-i.*\s/etc/sudoers
+  - CommandLine|contains: of=/etc/sudoers
+  condition: selection
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.003/T1548.003.md
+tags:
+- attack.privilege-escalation
+- attack.persistence
+- attack.t1548.003
+level: high
+falsepositives:
+- Configuration management writing sudoers files (Ansible, Puppet, cloud-init)

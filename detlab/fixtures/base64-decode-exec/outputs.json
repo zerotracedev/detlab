@@ -1,0 +1,7 @@
+{
+  "pos_00": "detlab\n",
+  "pos_01": "base64: unrecognized option: decode\nBusyBox v1.36.1 (2025-11-23 14:32:18 UTC) multi-call binary.\n\nUsage: base64 [-d] [-w COL] [FILE]\n\nBase64 encode or decode FILE to standard output\n\n\t-d\tDecode data\n\t-w COL\tWrap lines at COL (default 76, 0 disables)\n",
+  "pos_02": "detlab\n",
+  "neg_00": "NDRlZDE3YzgzN2ExCg==\n",
+  "neg_01": "hello\n"
+}

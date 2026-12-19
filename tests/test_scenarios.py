@@ -9,7 +9,7 @@ from detlab.cli import main
 class BuiltinScenarios(unittest.TestCase):
     def test_all_builtin_scenarios_are_valid(self):
         scs = scenario.all_scenarios()
-        self.assertGreaterEqual(len(scs), 18)
+        self.assertGreaterEqual(len(scs), 34)
         for sc in scs:
             if sc["mode"] == "process":
                 self.assertTrue(sc.get("negative"), f"{sc['name']} needs negative cases")
@@ -18,7 +18,7 @@ class BuiltinScenarios(unittest.TestCase):
 
     def test_tag_filter(self):
         names = {s["name"] for s in scenario.select(tag="t1611")}
-        self.assertEqual(names, {"nsenter-host-escape"})
+        self.assertEqual(names, {"nsenter-host-escape", "docker-socket-abuse"})
         self.assertTrue(all(s["mode"] == "logs" for s in scenario.select(mode="logs")))
 
 
@@ -53,3 +53,27 @@ class Export(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShippedFixtures(unittest.TestCase):
+    """The fixtures shipped with detlab must prove every built-in detection."""
+
+    def test_every_process_scenario_scores_perfectly(self):
+        from detlab import evaluate, runner
+        with tempfile.TemporaryDirectory() as empty:          # forces the built-in fallback
+            for sc in scenario.select(mode="process"):
+                if "detection" not in sc:
+                    continue
+                with self.subTest(scenario=sc["name"]):
+                    events = [e for e in runner.load_events(sc["name"], empty) if e.get("CommandLine") is not None]
+                    res = evaluate.score(sc["detection"], events)
+                    self.assertEqual(res["missed"], [], "attack case not detected")
+                    self.assertEqual(res["false_hits"], [], "benign case matched")
+
+    def test_every_log_scenario_has_a_log(self):
+        from detlab import runner
+        for sc in scenario.select(mode="logs"):
+            with self.subTest(scenario=sc["name"]):
+                text = runner.fixture_file(sc["name"], "/nonexistent", f"{sc['name']}.log").read_text()
+                self.assertTrue(text.strip())
+                self.assertNotRegex(text, r"\b172\.(1[6-9]|2\d|3[01])\.\d+\.\d+\b", "unredacted Docker address")

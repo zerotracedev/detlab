@@ -266,7 +266,8 @@ def build_parser():
     p = argparse.ArgumentParser(prog="detlab", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version=f"detlab {__version__}")
-    p.add_argument("--out", default="fixtures", help="fixture directory (default: ./fixtures)")
+    p.add_argument("--out", default="fixtures", help="where captures are written and read first (default: ./fixtures); "
+                   "built-in scenarios fall back to the fixtures shipped with detlab")
     p.add_argument("--scenarios", dest="scenario_dirs", action="append", default=[], metavar="DIR",
                    help="extra scenario directory (repeatable; also DETLAB_SCENARIOS)")
     sub = p.add_subparsers(dest="cmd", required=True, metavar="command")

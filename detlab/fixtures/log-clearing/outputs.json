@@ -1,0 +1,14 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "",
+  "pos_04": "",
+  "pos_05": "",
+  "neg_00": "x\n",
+  "neg_01": "pr 15  2026 ..\ndrwxr-xr-x 2 root root 4096 Dec 19 07:28 audit\n-rw-r--r-- 1 root root    2 Dec 19 07:28 auth.log\n-rw-r--r-- 1 root root    2 Dec 19 07:28 lastlog\n-rw-r--r-- 1 root root    2 Dec 19 07:28 messages\ndrwxr-xr-x 2 root root 4096 Dec 19 07:28 nginx\n-rw-r--r-- 1 root root    2 Dec 19 07:28 secure\n-rw-r--r-- 1 root root    2 Dec 19 07:28 syslog\n-rw-r--r-- 1 root root    2 Dec 19 07:28 wtmp\n",
+  "neg_02": "",
+  "neg_03": "",
+  "neg_04": "",
+  "neg_05": ""
+}

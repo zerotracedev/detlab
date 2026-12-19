@@ -1,0 +1,27 @@
+title: Suspicious Sudoers File Modification
+id: 878ee2be-6918-4d28-90e1-3a090ebeea6b
+status: experimental
+description: Detects command lines that write to /etc/sudoers or /etc/sudoers.d, for example to grant passwordless root to an attacker-controlled account.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.003/T1548.003.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1548.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        - CommandLine|re: '>\s*/etc/sudoers'
+        - Image|endswith: '[''/tee'', ''/cp'', ''/mv'', ''/install'']'
+          CommandLine|re: '\s/etc/sudoers(\.d/\S*)?$'
+        - Image|endswith: '/sed'
+          CommandLine|re: '\s-i.*\s/etc/sudoers'
+        - CommandLine|contains: 'of=/etc/sudoers'
+    condition: selection
+falsepositives:
+    - Configuration management writing sudoers files (Ansible, Puppet, cloud-init)
+level: high

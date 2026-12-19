@@ -1,0 +1,77 @@
+name: security-tool-disable
+title: Security Tools Stopped Or Disabled
+rule_title: Linux Security Service Or Audit Disabled Via Command Line
+description: Detects stopping, disabling or masking EDR, audit, logging and firewall services, clearing audit rules, setting SELinux permissive or disabling ufw.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/systemctl && chmod +x /usr/local/bin/systemctl
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/service && chmod +x /usr/local/bin/service
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/auditctl && chmod +x /usr/local/bin/auditctl
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/setenforce && chmod +x /usr/local/bin/setenforce
+- printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/ufw && chmod +x /usr/local/bin/ufw
+positive:
+- systemctl stop auditd
+- systemctl disable --now falcon-sensor
+- service auditd stop
+- auditctl -e 0
+- auditctl -D
+- setenforce 0
+- ufw disable
+- systemctl mask --now wazuh-agent
+negative:
+- systemctl status auditd
+- systemctl restart nginx
+- systemctl stop nginx
+- auditctl -l
+- ufw status
+- setenforce 1
+detection:
+  selection_svc_img:
+    Image|endswith:
+    - /systemctl
+    - /service
+    - /rc-service
+  selection_svc_action:
+    CommandLine|re: \s(stop|disable|mask|kill)(\s|$)
+  selection_svc_name:
+    CommandLine|contains:
+    - auditd
+    - falcon-sensor
+    - wazuh-agent
+    - ossec
+    - osqueryd
+    - sysmon
+    - clamav
+    - clamd
+    - apparmor
+    - firewalld
+    - ufw
+    - crowdsec
+    - elastic-agent
+    - filebeat
+    - rsyslog
+    - syslog-ng
+    - sentinelone
+    - cbagentd
+    - mdatp
+    - fail2ban
+  selection_auditctl:
+    Image|endswith: /auditctl
+    CommandLine|re: \s-(D|e\s*0)(\s|$)
+  selection_selinux:
+    Image|endswith: /setenforce
+    CommandLine|re: \s(0|[Pp]ermissive)$
+  selection_ufw:
+    Image|endswith: /ufw
+    CommandLine|endswith: ' disable'
+  condition: all of selection_svc_* or selection_auditctl or selection_selinux or selection_ufw
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+tags:
+- attack.defense-impairment
+- attack.t1685
+level: high
+falsepositives:
+- Maintenance windows where administrators restart agents (restart is not matched)

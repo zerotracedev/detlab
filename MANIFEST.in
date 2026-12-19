@@ -1,0 +1,4 @@
+global-exclude prepare.log
+recursive-exclude detlab/fixtures/*/trace *
+prune build
+global-exclude *.py[cod] __pycache__

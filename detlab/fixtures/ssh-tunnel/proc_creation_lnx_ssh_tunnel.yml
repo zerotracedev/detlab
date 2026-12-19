@@ -1,0 +1,24 @@
+title: SSH Tunnel Or Port Forwarding Via Command Line
+id: 49a0b7b8-0012-4326-860a-b173c186d324
+status: experimental
+description: Detects the ssh client opening remote, local or dynamic (SOCKS) port forwards, a common way to tunnel C2 or pivot traffic out of a network.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1572/T1572.md
+    - https://man.openbsd.org/ssh
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.command-and-control
+    - attack.t1572
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/ssh'
+    selection_fwd:
+        CommandLine|re: '\s-[1246AaCfGgKkMNnqsTtVvXxYy]*[RLD]\s?\S'
+    condition: all of selection_*
+falsepositives:
+    - Administrators forwarding database or web ports for maintenance
+level: medium

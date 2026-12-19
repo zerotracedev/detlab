@@ -1,0 +1,9 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "2026/12/19 07:30:06 socat[64] E connect(, AF=1 \"/var/run/docker.sock\", 22): No such file or directory\n",
+  "neg_00": "",
+  "neg_01": "total 8\ndrwxr-xr-x    2 root     root          4096 Apr 15  2026 .\ndrwxr-xr-x    1 root     root          4096 Dec 19 07:30 ..\n",
+  "neg_02": ""
+}

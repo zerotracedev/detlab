@@ -39,10 +39,23 @@ def _exec_args(body):
     if not strings:
         return None, []
     path = _unescape(strings[0][0])
-    lb = body.find("[")
-    rb = body.find("]", lb) if lb >= 0 else -1
-    argv_part = body[lb + 1:rb] if lb >= 0 and rb >= 0 else ""
-    argv = [_unescape(a) for a, _ in _ARG.findall(argv_part)]
+    # argv is the bracketed list after the path; walk it string by string so a
+    # "]" inside an argument (e.g. sed 's/[^:]*//') does not end the list early.
+    first = _ARG.search(body)
+    lb = body.find("[", first.end())
+    argv = []
+    if lb >= 0:
+        pos = lb + 1
+        while True:
+            m = _ARG.match(body, pos)
+            if not m:
+                break
+            argv.append(_unescape(m.group(1)))
+            pos = m.end()
+            if body.startswith(", ", pos):
+                pos += 2
+            else:
+                break
     return path, argv
 
 

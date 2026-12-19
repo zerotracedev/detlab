@@ -1,0 +1,36 @@
+name: exec-from-tmp
+title: Binary Executed From A Temporary Or Hidden Directory
+rule_title: Process Executed From Temporary Or Hidden Path
+description: Detects a process image located in /tmp, /var/tmp or /dev/shm, or in a hidden directory, where droppers stage payloads.
+mode: process
+image: alpine:3.20
+docker_args:
+- --tmpfs
+- /dev/shm:rw,exec
+setup:
+- apk add -q strace
+positive:
+- sh -c 'cp /bin/busybox /dev/shm/.x && /dev/shm/.x id'
+- sh -c 'cp /bin/busybox /tmp/.k && /tmp/.k uname -a'
+- sh -c 'cp /bin/busybox /var/tmp/kworker && /var/tmp/kworker true'
+- sh -c 'mkdir -p "/tmp/. /" && cp /bin/busybox "/tmp/. /x" && "/tmp/. /x" true'
+negative:
+- sh -c 'cp /bin/busybox /usr/local/bin/bb && /usr/local/bin/bb true'
+- ls /dev/shm
+- sh -c 'echo x > /tmp/.lock'
+detection:
+  selection:
+  - Image|startswith:
+    - /tmp/
+    - /var/tmp/
+    - /dev/shm/
+  - Image|contains: /.
+  condition: selection
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059.004/T1059.004.md
+tags:
+- attack.execution
+- attack.t1059.004
+level: medium
+falsepositives:
+- Installers and build tools that unpack helpers into /tmp

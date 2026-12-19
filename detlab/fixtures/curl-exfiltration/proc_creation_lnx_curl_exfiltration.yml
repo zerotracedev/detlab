@@ -1,0 +1,28 @@
+title: Local File Upload Via Curl Or Wget
+id: ed021e28-c9ca-4e92-bcd6-fea864d470aa
+status: experimental
+description: Detects curl or wget sending a local file in the request body (-F @, -T, --data @, --post-file), the simplest way to exfiltrate data over HTTP.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1048.003/T1048.003.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.exfiltration
+    - attack.t1048.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_curl_img:
+        Image|endswith: '/curl'
+    selection_curl_upload:
+        CommandLine|re: '(\s-F\s*\S*=@|\s-T\s*\S|--upload-file|--data(-binary|-raw|-urlencode)?[\s=]*@|\s-d\s*@|--json\s*@)'
+    selection_wget:
+        Image|endswith: '/wget'
+        CommandLine|contains:
+            - '--post-file'
+            - '--body-file'
+    condition: all of selection_curl_* or selection_wget
+falsepositives:
+    - Scripts uploading backups or reports to internal web services
+level: medium

@@ -1,0 +1,26 @@
+title: Suspicious User Account Created Or Modified With Root UID Or GID
+id: 25e5c830-32c2-4b61-9003-39055235a256
+status: experimental
+description: Detects useradd or usermod giving an account UID or GID 0, which grants root privileges under another name.
+references:
+    - https://man7.org/linux/man-pages/man8/useradd.8.html
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/useradd'
+            - '/usermod'
+            - '/adduser'
+    selection_uid:
+        CommandLine|re: '\s(-[a-zA-Z]*[ug]|--[ug]id)[\s=]?0(\s|$)'
+    condition: all of selection_*
+falsepositives:
+    - Unknown
+level: high

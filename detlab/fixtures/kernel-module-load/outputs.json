@@ -1,0 +1,10 @@
+{
+  "pos_00": "insmod: short read\n",
+  "pos_01": "insmod: can't insert '/dev/shm/.m.ko': No such file or directory\n",
+  "pos_02": "modprobe: can't change directory to '/lib/modules': No such file or directory\n",
+  "pos_03": "modprobe: unrecognized option: d\nBusyBox v1.36.1 (2025-11-23 14:32:18 UTC) multi-call binary.\n\nUsage: modprobe [-alrqvsDb] MODULE [SYMBOL=VALUE]...\n\n\t-a\tLoad multiple MODULEs\n\t-l\tList (MODULE is a pattern)\n\t-r\tRemove MODULE (stacks) or do autoclean\n\t-q\tQuiet\n\t-v\tVerbose\n\t-s\tLog to syslog\n\t-D\tShow dependencies\n\t-b\tApply blacklist to module names too\n",
+  "neg_00": "           151552  0 \nnvme_keyring           20480  1 nvme_core\nrealtek                57344  1 \nnvme_auth              28672  1 nvme_core\nphylink                90112  1 r8169,[permanent]\nvideo                  77824  1 amdgpu\nahci                   53248  2 \nhkdf                   12288  1 nvme_auth\nlibahci                53248  1 ahci\nwmi                    36864  3 gigabyte_wmi,wmi_bmof,video\n",
+  "neg_01": "modprobe: unrecognized option: n\nBusyBox v1.36.1 (2025-11-23 14:32:18 UTC) multi-call binary.\n\nUsage: modprobe [-alrqvsDb] MODULE [SYMBOL=VALUE]...\n\n\t-a\tLoad multiple MODULEs\n\t-l\tList (MODULE is a pattern)\n\t-r\tRemove MODULE (stacks) or do autoclean\n\t-q\tQuiet\n\t-v\tVerbose\n\t-s\tLog to syslog\n\t-D\tShow dependencies\n\t-b\tApply blacklist to module names too\n",
+  "neg_02": "modinfo: can't open '/lib/modules/7.0.0-44-generic/modules.dep': No such file or directory\n",
+  "neg_03": "rmmod: can't unload module 'dummy': Operation not permitted\n"
+}

@@ -1,0 +1,22 @@
+title: Process Executed From Temporary Or Hidden Path
+id: c543de7e-24ea-4ddc-b83d-d9037e27208d
+status: experimental
+description: Detects a process image located in /tmp, /var/tmp or /dev/shm, or in a hidden directory, where droppers stage payloads.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059.004/T1059.004.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        - Image|startswith: '[''/tmp/'', ''/var/tmp/'', ''/dev/shm/'']'
+        - Image|contains: '/.'
+    condition: selection
+falsepositives:
+    - Installers and build tools that unpack helpers into /tmp
+level: medium

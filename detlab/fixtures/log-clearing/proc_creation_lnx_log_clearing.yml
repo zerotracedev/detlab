@@ -1,0 +1,34 @@
+title: Linux Security Log File Truncated Or Deleted
+id: 9b6659d9-4168-4e5b-a17e-d6ee4e60cb8f
+status: experimental
+description: Detects truncating, overwriting, shredding or deleting authentication, login and audit logs to remove evidence.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070/T1070.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.stealth
+    - attack.t1070
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_file:
+        CommandLine|contains:
+            - '/var/log/auth.log'
+            - '/var/log/secure'
+            - '/var/log/wtmp'
+            - '/var/log/btmp'
+            - '/var/log/lastlog'
+            - '/var/log/utmp'
+            - '/var/log/syslog'
+            - '/var/log/messages'
+            - '/var/log/audit/audit.log'
+            - '/var/log/kern.log'
+    selection_action:
+        - Image|endswith: '[''/truncate'', ''/shred'', ''/rm'', ''/unlink'']'
+        - CommandLine|re: '(^|[^>0-9&])>\s*/var/log/'
+    condition: all of selection_*
+falsepositives:
+    - Manual log cleanup on test systems
+level: high

@@ -1,0 +1,44 @@
+name: setcap-capabilities
+title: Dangerous File Capabilities Set Via Setcap
+rule_title: Dangerous Linux Capability Assigned Via Setcap
+description: Detects setcap granting capabilities that allow privilege escalation or credential access, such as cap_setuid, cap_sys_admin or cap_dac_read_search.
+mode: process
+image: alpine:3.20
+setup:
+- apk add -q strace libcap-utils
+- cp /bin/busybox /tmp/py
+positive:
+- setcap cap_setuid+ep /tmp/py
+- setcap cap_setuid,cap_setgid=eip /tmp/py
+- setcap cap_dac_read_search+ep /tmp/py
+- setcap cap_sys_admin+ep /tmp/py
+- setcap cap_sys_ptrace=ep /tmp/py
+negative:
+- getcap /tmp/py
+- setcap cap_net_bind_service=+ep /tmp/py
+- setcap -r /tmp/py
+detection:
+  selection_img:
+    Image|endswith: /setcap
+  selection_cap:
+    CommandLine|contains:
+    - cap_setuid
+    - cap_setgid
+    - cap_dac_read_search
+    - cap_dac_override
+    - cap_sys_admin
+    - cap_sys_ptrace
+    - cap_sys_module
+    - cap_chown
+    - cap_fowner
+  condition: all of selection_*
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.001/T1548.001.md
+- https://man7.org/linux/man-pages/man7/capabilities.7.html
+tags:
+- attack.privilege-escalation
+- attack.persistence
+- attack.t1548
+level: high
+falsepositives:
+- Packaging scripts for tools such as ping or wireshark helpers

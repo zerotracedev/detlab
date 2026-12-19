@@ -1,0 +1,10 @@
+{
+  "pos_00": "mount: permission denied (are you root?)\n",
+  "pos_01": "mount: permission denied (are you root?)\n",
+  "pos_02": "mount: permission denied (are you root?)\n",
+  "pos_03": "mount: permission denied (are you root?)\n",
+  "neg_00": "tmpfs on /proc/latency_stats type tmpfs (rw,nosuid,size=65536k,mode=755,inode64)\ntmpfs on /proc/scsi type tmpfs (ro,relatime,size=4k,nr_inodes=1,inode64)\ntmpfs on /proc/timer_list type tmpfs (rw,nosuid,size=65536k,mode=755,inode64)\ntmpfs on /sys/devices/virtual/powercap type tmpfs (ro,relatime,size=4k,nr_inodes=1,inode64)\ntmpfs on /sys/firmware type tmpfs (ro,relatime,size=4k,nr_inodes=1,inode64)\n",
+  "neg_01": "mount: permission denied (are you root?)\n",
+  "neg_02": "mount: can't find / in /proc/mounts\n",
+  "neg_03": "e=65536k,mode=755,inode64 0 0\ntmpfs /proc/latency_stats tmpfs rw,nosuid,size=65536k,mode=755,inode64 0 0\ntmpfs /proc/scsi tmpfs ro,relatime,size=4k,nr_inodes=1,inode64 0 0\ntmpfs /proc/timer_list tmpfs rw,nosuid,size=65536k,mode=755,inode64 0 0\ntmpfs /sys/devices/virtual/powercap tmpfs ro,relatime,size=4k,nr_inodes=1,inode64 0 0\ntmpfs /sys/firmware tmpfs ro,relatime,size=4k,nr_inodes=1,inode64 0 0\n"
+}

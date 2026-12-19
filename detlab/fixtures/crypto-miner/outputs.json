@@ -1,0 +1,10 @@
+{
+  "pos_00": "",
+  "pos_01": "",
+  "pos_02": "",
+  "pos_03": "",
+  "neg_00": "12\n",
+  "neg_01": "32   0%   0   0% top -b -n 1\n   20     1 root     S     1620   0%  11   0% timeout -s KILL 30 strace -f -qq -e trace=execve,execveat,clone,clone3,fork,vfork -s 4096 -o /lab/trace/neg_01.trace sh /lab/cmd/neg_01.sh\n   12     1 root     S     1620   0%   7   0% timeout -s KILL 30 strace -f -qq -e trace=execve,execveat,clone,clone3,fork,vfork -s 4096 -o /lab/trace/neg_00.trace sh /lab/cmd/neg_00.sh\n\n",
+  "neg_02": "",
+  "neg_03": ""
+}

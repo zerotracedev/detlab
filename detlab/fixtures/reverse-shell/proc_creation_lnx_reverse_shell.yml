@@ -1,0 +1,34 @@
+title: Potential Reverse Shell Command Line
+id: 5517e462-4aca-44ee-94c2-059373cfd6b3
+status: experimental
+description: Detects common reverse shell one-liners using /dev/tcp, netcat -e and a named pipe relay.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059.004/T1059.004.md
+author: detlab
+date: 2026-12-19
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_devtcp:
+        CommandLine|contains:
+            - '/dev/tcp/'
+            - '/dev/udp/'
+    selection_nc_exec:
+        Image|endswith:
+            - '/nc'
+            - '/ncat'
+            - '/netcat'
+            - '/nc.traditional'
+        CommandLine|re: '\s-[ce]\s'
+    selection_fifo:
+        CommandLine|contains|all:
+            - 'mkfifo'
+            - 'nc '
+    condition: 1 of selection_*
+falsepositives:
+    - Administrators using netcat or bash network redirection for legitimate transfers
+level: high
