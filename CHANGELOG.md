@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix: `detlab rule` wrote a list inside an OR selection (for example `Image|endswith` in `log-clearing`) as one quoted string, so the written rule missed cases the scenario's detection caught. Every shipped process scenario now round-trips through `rule` and `test` with all cases as expected.
+
 ## 0.2.0
 
 - 15 new process labs: `crypto-miner`, `curl-exfiltration`, `docker-socket-abuse`, `exec-from-tmp`, `kernel-module-load`, `log-clearing`, `passwd-file-write`, `private-key-search`, `proc-mount-hiding`, `security-tool-disable`, `setcap-capabilities`, `shell-profile-persistence`, `ssh-tunnel`, `sudoers-modification`, `sysctl-tampering`. 34 labs in total, 31 lab-verified Sigma rules, all passing the SigmaHQ validators.

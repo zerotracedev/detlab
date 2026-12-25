@@ -89,7 +89,11 @@ def to_yaml(sc, det):
             for item in sel:
                 for j, (key, val) in enumerate(item.items()):
                     lead = "        - " if j == 0 else "          "
-                    lines.append(f"{lead}{key}: {_q(val)}")
+                    if isinstance(val, list):
+                        lines.append(f"{lead}{key}:")
+                        lines += [f"              - {_q(v)}" for v in val]
+                    else:
+                        lines.append(f"{lead}{key}: {_q(val)}")
             continue
         for key, val in sel.items():
             if isinstance(val, list):

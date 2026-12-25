@@ -77,6 +77,15 @@ class RulegenTest(unittest.TestCase):
         self.assertIn("        Image|endswith: '/touch'", text)
         self.assertEqual(rulegen.filename(sc), "proc_creation_lnx_touch_x.yml")
 
+    def test_yaml_keeps_lists_inside_or_selections(self):
+        import yaml
+        det = {"selection_action": [{"Image|endswith": ["/rm", "/shred"]}, {"CommandLine|re": "x"}],
+               "condition": "selection_action"}
+        sc = {"name": "or-list", "title": "Or List"}
+        parsed = yaml.safe_load(rulegen.to_yaml(sc, det))
+        self.assertEqual(parsed["detection"]["selection_action"],
+                         [{"Image|endswith": ["/rm", "/shred"]}, {"CommandLine|re": "x"}])
+
 
 if __name__ == "__main__":
     unittest.main()
